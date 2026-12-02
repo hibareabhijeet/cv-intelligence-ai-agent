@@ -1,0 +1,24 @@
+
+spring:
+  application:
+    name: local-cv-intelligence-agent
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+      chat:
+        options:
+          model: qwen3:8b
+          temperature: 0.2
+          num-ctx: 8192
+          num-predict: 2048
+
+      init:
+        pull-model-strategy: never
+
+server:
+  port: 8080
+
+app:
+  storage:
+    base-directory: ${user.home}/local-cv-agent-data
