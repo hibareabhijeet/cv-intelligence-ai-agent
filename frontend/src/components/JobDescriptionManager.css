@@ -66,6 +66,35 @@
     line-height: 1.5;
 }
 
+.skill-validator {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #ddd;
+}
+
+.validation-card {
+    padding: 15px;
+    margin: 15px 0;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.validation-card select,
+.validation-card textarea {
+    display: block;
+    width: 100%;
+    margin: 8px 0 15px;
+    padding: 10px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+.validation-card blockquote {
+    border-left: 3px solid #94a3b8;
+    padding-left: 10px;
+    margin: 10px 0;
+}
+
 .error {
     color: #c62828;
 }

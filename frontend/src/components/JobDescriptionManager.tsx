@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import './JobDescriptionManager.css'
+import SkillGapValidator from './SkillGapValidator'
 
 interface JobDescription {
     id: string
@@ -238,6 +239,9 @@ export default function JobDescriptionManager() {
                         <button onClick={() => editItem(item)}>Edit</button>
                         <button onClick={() => deleteItem(item.id)}>Delete</button>
                     </div>
+
+                    {/* NEW: Skill Gap Validation */}
+                    <SkillGapValidator jdId={item.id} />
 
                     {analysisId === item.id && analysis && (
                         <div className="jd-analysis">
