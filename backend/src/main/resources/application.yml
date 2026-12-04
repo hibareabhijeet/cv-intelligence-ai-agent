@@ -3,6 +3,11 @@ spring:
   application:
     name: local-cv-intelligence-agent
 
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 6MB
+
   ai:
     ollama:
       base-url: http://localhost:11434
@@ -12,6 +17,7 @@ spring:
           temperature: 0.2
           num-ctx: 8192
           num-predict: 2048
+          keep-alive: 5m
 
       init:
         pull-model-strategy: never

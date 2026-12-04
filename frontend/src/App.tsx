@@ -2,43 +2,49 @@
 import { useState } from 'react'
 import './App.css'
 
-interface AiTestResponse {
-  response: string
-  model: string
+interface CvUploadResponse {
+  fileName: string
+  contentType: string
+  extractedText: string
+  characterCount: number
 }
 
 function App() {
-  const [prompt, setPrompt] = useState(
-      'Explain Java 21 virtual threads in 5 bullet points.'
-  )
-  const [response, setResponse] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [result, setResult] = useState<CvUploadResponse | null>(null)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  const testAi = async () => {
+  const uploadCv = async () => {
+    if (!file) {
+      setError('Please select a PDF or DOCX file.')
+      return
+    }
+
     setLoading(true)
     setError('')
-    setResponse('')
+    setResult(null)
 
     try {
-      const result = await fetch('/api/ai/test', {
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const response = await fetch('/api/cv/upload', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ prompt }),
+        body: formData,
       })
 
-      if (!result.ok) {
-        throw new Error(`Backend returned HTTP ${result.status}`)
+      if (!response.ok) {
+        const message = await response.text()
+        throw new Error(message || `Upload failed: ${response.status}`)
       }
 
-      const data: AiTestResponse = await result.json()
+      const data: CvUploadResponse = await response.json()
+      setResult(data)
 
-      setResponse(data.response)
     } catch (err) {
       setError(
-          err instanceof Error ? err.message : 'Something went wrong'
+          err instanceof Error ? err.message : 'Unable to upload CV.'
       )
     } finally {
       setLoading(false)
@@ -49,46 +55,60 @@ function App() {
       <main className="app">
         <header>
           <h1>Local CV Intelligence Agent</h1>
-          <p>AI-powered CV analysis running locally on your machine</p>
+          <p>Upload and extract your master CV locally.</p>
         </header>
 
         <section className="panel">
-          <h2>Test Local AI</h2>
+          <h2>Master CV Upload</h2>
 
-          <label htmlFor="prompt">Enter your prompt</label>
+          <p>Select your master CV in PDF or DOCX format.</p>
 
-          <textarea
-              id="prompt"
-              value={prompt}
-              onChange={(event) => setPrompt(event.target.value)}
-              rows={5}
-              placeholder="Ask your local AI model something..."
+          <input
+              type="file"
+              accept=".pdf,.docx"
+              onChange={(event) => {
+                setFile(event.target.files?.[0] ?? null)
+                setResult(null)
+                setError('')
+              }}
           />
 
+          <p className="hint">Maximum file size: 5 MB</p>
+
           <button
-              onClick={testAi}
-              disabled={loading || !prompt.trim()}
+              onClick={uploadCv}
+              disabled={!file || loading}
           >
-            {loading ? 'Thinking...' : 'Ask Local AI'}
+            {loading ? 'Extracting CV...' : 'Upload and Extract'}
           </button>
 
-          {error && (
-              <div className="error">
-                <strong>Error:</strong> {error}
-              </div>
-          )}
+          {error && <div className="error">{error}</div>}
 
-          {response && (
+          {result && (
               <div className="response">
-                <h3>AI Response</h3>
-                <p>{response}</p>
-                <small>Model: Qwen 3 8B (Ollama)</small>
+                <h3>CV Extraction Successful</h3>
+
+                <p><strong>File:</strong> {result.fileName}</p>
+                <p><strong>Format:</strong> {result.contentType}</p>
+                <p><strong>Characters:</strong> {result.characterCount}</p>
+
+                <h3>Extracted CV Content</h3>
+
+                <textarea
+                    className="extracted-text"
+                    value={result.extractedText}
+                    readOnly
+                />
+
+                <p className="hint">
+                  Review this extracted text before proceeding to AI analysis.
+                </p>
               </div>
           )}
         </section>
 
         <footer>
-          Local processing · Spring Boot · Spring AI · Ollama
+          Local processing · Apache Tika · Spring Boot · React
         </footer>
       </main>
   )

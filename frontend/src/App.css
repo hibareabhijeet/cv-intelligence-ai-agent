@@ -11,8 +11,8 @@ body {
 }
 
 .app {
-  max-width: 850px;
-  margin: 60px auto;
+  max-width: 900px;
+  margin: 50px auto;
   padding: 20px;
 }
 
@@ -20,11 +20,8 @@ header {
   margin-bottom: 30px;
 }
 
-header h1 {
-  margin-bottom: 8px;
-}
-
-header p {
+header p,
+.hint {
   color: #667085;
 }
 
@@ -35,23 +32,13 @@ header p {
   box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
 }
 
-label {
+input[type="file"] {
   display: block;
-  margin: 18px 0 8px;
-  font-weight: bold;
-}
-
-textarea {
-  width: 100%;
-  padding: 14px;
-  border: 1px solid #d0d5dd;
-  border-radius: 8px;
-  font: inherit;
-  resize: vertical;
+  margin: 20px 0 10px;
 }
 
 button {
-  margin-top: 16px;
+  margin-top: 15px;
   padding: 12px 22px;
   border: none;
   border-radius: 7px;
@@ -67,19 +54,21 @@ button:disabled {
 }
 
 .response {
-  margin-top: 25px;
+  margin-top: 30px;
   padding: 20px;
   background: #f0f5ff;
   border-radius: 8px;
 }
 
-.response p {
-  white-space: pre-wrap;
-  line-height: 1.7;
-}
-
-.response small {
-  color: #667085;
+.extracted-text {
+  width: 100%;
+  min-height: 350px;
+  padding: 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font: inherit;
+  line-height: 1.6;
+  resize: vertical;
 }
 
 .error {
