@@ -1,0 +1,47 @@
+.jd-manager {
+    margin-top: 30px;
+}
+
+.jd-form,
+.jd-card {
+    padding: 20px;
+    margin-bottom: 20px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+}
+
+.jd-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.jd-form input,
+.jd-form textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+.jd-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.jd-actions button {
+    padding: 8px 16px;
+    cursor: pointer;
+}
+
+.jd-card p {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.error {
+    color: #c62828;
+}

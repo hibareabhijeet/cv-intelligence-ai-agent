@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react'
 import './App.css'
+import JobDescriptionManager from './components/JobDescriptionManager'
 
 interface CvUploadResponse {
   fileName: string
@@ -208,6 +209,12 @@ function App() {
               <button onClick={deleteCv}>Delete Master CV</button>
             </section>
         )}
+
+        {/* Job Description Management */}
+        <section className="panel">
+          <h2>Job Description Management</h2>
+          <JobDescriptionManager />
+        </section>
 
         {message && <p>{message}</p>}
         {error && <p className="error">{error}</p>}
