@@ -1,0 +1,95 @@
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f4f6f9;
+  color: #202938;
+}
+
+.app {
+  max-width: 850px;
+  margin: 60px auto;
+  padding: 20px;
+}
+
+header {
+  margin-bottom: 30px;
+}
+
+header h1 {
+  margin-bottom: 8px;
+}
+
+header p {
+  color: #667085;
+}
+
+.panel {
+  background: white;
+  padding: 28px;
+  border-radius: 12px;
+  box-shadow: 0 3px 15px rgba(0, 0, 0, 0.06);
+}
+
+label {
+  display: block;
+  margin: 18px 0 8px;
+  font-weight: bold;
+}
+
+textarea {
+  width: 100%;
+  padding: 14px;
+  border: 1px solid #d0d5dd;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+button {
+  margin-top: 16px;
+  padding: 12px 22px;
+  border: none;
+  border-radius: 7px;
+  background: #2457d6;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.response {
+  margin-top: 25px;
+  padding: 20px;
+  background: #f0f5ff;
+  border-radius: 8px;
+}
+
+.response p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+.response small {
+  color: #667085;
+}
+
+.error {
+  margin-top: 20px;
+  color: #b42318;
+}
+
+footer {
+  margin-top: 25px;
+  text-align: center;
+  color: #667085;
+  font-size: 13px;
+}
