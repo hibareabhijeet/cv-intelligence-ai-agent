@@ -1,5 +1,5 @@
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import './App.css'
 
 interface CvUploadResponse {
@@ -9,21 +9,48 @@ interface CvUploadResponse {
   characterCount: number
 }
 
+interface MasterCv extends CvUploadResponse {
+  id: string
+  version: number
+  approvedAt: string
+  updatedAt: string
+}
+
 function App() {
   const [file, setFile] = useState<File | null>(null)
-  const [result, setResult] = useState<CvUploadResponse | null>(null)
+  const [cv, setCv] = useState<CvUploadResponse | null>(null)
+  const [savedCv, setSavedCv] = useState<MasterCv | null>(null)
   const [loading, setLoading] = useState(false)
+  const [message, setMessage] = useState('')
   const [error, setError] = useState('')
 
-  const uploadCv = async () => {
-    if (!file) {
-      setError('Please select a PDF or DOCX file.')
-      return
+  const loadMasterCv = async () => {
+    try {
+      const response = await fetch('/api/cv/master')
+
+      if (response.status === 404) {
+        setSavedCv(null)
+        return
+      }
+
+      if (!response.ok) throw new Error('Unable to load master CV')
+
+      setSavedCv(await response.json())
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Load failed')
     }
+  }
+
+  useEffect(() => {
+    loadMasterCv()
+  }, [])
+
+  const uploadCv = async () => {
+    if (!file) return
 
     setLoading(true)
     setError('')
-    setResult(null)
+    setMessage('')
 
     try {
       const formData = new FormData()
@@ -34,82 +61,156 @@ function App() {
         body: formData,
       })
 
-      if (!response.ok) {
-        const message = await response.text()
-        throw new Error(message || `Upload failed: ${response.status}`)
-      }
+      if (!response.ok) throw new Error(await response.text())
 
-      const data: CvUploadResponse = await response.json()
-      setResult(data)
-
+      setCv(await response.json())
+      setMessage('CV extracted successfully. Review before approval.')
     } catch (err) {
-      setError(
-          err instanceof Error ? err.message : 'Unable to upload CV.'
-      )
+      setError(err instanceof Error ? err.message : 'Upload failed')
     } finally {
       setLoading(false)
     }
   }
 
+  const approveCv = async () => {
+    if (!cv) return
+
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/cv/master/approve', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cv),
+      })
+
+      if (!response.ok) throw new Error(await response.text())
+
+      const saved: MasterCv = await response.json()
+      setSavedCv(saved)
+      setCv(null)
+      setMessage(`Master CV approved. Version ${saved.version}`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Approval failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const updateCv = async () => {
+    if (!cv) return
+
+    setLoading(true)
+    setError('')
+
+    try {
+      const response = await fetch('/api/cv/master', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(cv),
+      })
+
+      if (!response.ok) throw new Error(await response.text())
+
+      const saved: MasterCv = await response.json()
+      setSavedCv(saved)
+      setCv(null)
+      setMessage(`Master CV updated. Version ${saved.version}`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Update failed')
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const deleteCv = async () => {
+    if (!window.confirm('Delete your saved Master CV?')) return
+
+    try {
+      const response = await fetch('/api/cv/master', {
+        method: 'DELETE',
+      })
+
+      if (!response.ok) throw new Error('Delete failed')
+
+      setSavedCv(null)
+      setCv(null)
+      setMessage('Master CV deleted.')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Delete failed')
+    }
+  }
+
   return (
       <main className="app">
-        <header>
-          <h1>Local CV Intelligence Agent</h1>
-          <p>Upload and extract your master CV locally.</p>
-        </header>
+        <h1>Local CV Intelligence Agent</h1>
+        <p>Master CV management</p>
 
         <section className="panel">
-          <h2>Master CV Upload</h2>
-
-          <p>Select your master CV in PDF or DOCX format.</p>
+          <h2>Upload Master CV</h2>
 
           <input
               type="file"
               accept=".pdf,.docx"
-              onChange={(event) => {
-                setFile(event.target.files?.[0] ?? null)
-                setResult(null)
-                setError('')
-              }}
+              onChange={e => setFile(e.target.files?.[0] ?? null)}
           />
 
-          <p className="hint">Maximum file size: 5 MB</p>
-
-          <button
-              onClick={uploadCv}
-              disabled={!file || loading}
-          >
-            {loading ? 'Extracting CV...' : 'Upload and Extract'}
+          <button disabled={!file || loading} onClick={uploadCv}>
+            {loading ? 'Processing...' : 'Upload and Extract'}
           </button>
-
-          {error && <div className="error">{error}</div>}
-
-          {result && (
-              <div className="response">
-                <h3>CV Extraction Successful</h3>
-
-                <p><strong>File:</strong> {result.fileName}</p>
-                <p><strong>Format:</strong> {result.contentType}</p>
-                <p><strong>Characters:</strong> {result.characterCount}</p>
-
-                <h3>Extracted CV Content</h3>
-
-                <textarea
-                    className="extracted-text"
-                    value={result.extractedText}
-                    readOnly
-                />
-
-                <p className="hint">
-                  Review this extracted text before proceeding to AI analysis.
-                </p>
-              </div>
-          )}
         </section>
 
-        <footer>
-          Local processing · Apache Tika · Spring Boot · React
-        </footer>
+        {cv && (
+            <section className="panel">
+              <h2>Review Extracted CV</h2>
+
+              <textarea
+                  className="extracted-text"
+                  value={cv.extractedText}
+                  onChange={e => setCv({
+                    ...cv,
+                    extractedText: e.target.value,
+                    characterCount: e.target.value.length,
+                  })}
+              />
+
+              <p>Characters: {cv.characterCount}</p>
+
+              <button disabled={loading} onClick={approveCv}>
+                Approve as New Master CV
+              </button>
+
+              {savedCv && (
+                  <button disabled={loading} onClick={updateCv}>
+                    Update Existing Master CV
+                  </button>
+              )}
+            </section>
+        )}
+
+        {savedCv && (
+            <section className="panel">
+              <h2>Approved Master CV</h2>
+              <p>File: {savedCv.fileName}</p>
+              <p>Version: {savedCv.version}</p>
+              <p>Approved: {new Date(savedCv.approvedAt).toLocaleString()}</p>
+
+              <button onClick={() => setCv({
+                fileName: savedCv.fileName,
+                contentType: savedCv.contentType,
+                extractedText: savedCv.extractedText,
+                characterCount: savedCv.characterCount,
+              })}>
+                Edit Saved CV
+              </button>
+
+              <button onClick={deleteCv}>Delete Master CV</button>
+            </section>
+        )}
+
+        {message && <p>{message}</p>}
+        {error && <p className="error">{error}</p>}
       </main>
   )
 }
