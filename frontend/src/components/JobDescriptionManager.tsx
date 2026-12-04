@@ -10,6 +10,17 @@ interface JobDescription {
     updatedAt: string
 }
 
+interface JdAnalysis {
+    roleSummary: string
+    requiredTechnicalSkills: string[]
+    preferredTechnicalSkills: string[]
+    responsibilities: string[]
+    experienceRequirements: string[]
+    cloudAndArchitectureExpectations: string[]
+    qualifications: string[]
+    keywords: string[]
+}
+
 const API = '/api/job-descriptions'
 
 export default function JobDescriptionManager() {
@@ -18,6 +29,9 @@ export default function JobDescriptionManager() {
     const [companyName, setCompanyName] = useState('')
     const [description, setDescription] = useState('')
     const [editingId, setEditingId] = useState<string | null>(null)
+    const [analysis, setAnalysis] = useState<JdAnalysis | null>(null)
+    const [analysisId, setAnalysisId] = useState<string | null>(null)
+    const [analyzingId, setAnalyzingId] = useState<string | null>(null)
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
 
@@ -59,19 +73,15 @@ export default function JobDescriptionManager() {
                 {
                     method: editingId ? 'PUT' : 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        roleTitle,
-                        companyName,
-                        description
-                    })
+                    body: JSON.stringify({ roleTitle, companyName, description })
                 }
             )
 
-            if (!response.ok) {
-                throw new Error('Unable to save job description')
-            }
+            if (!response.ok) throw new Error('Unable to save job description')
 
             resetForm()
+            setAnalysis(null)
+            setAnalysisId(null)
             await loadItems()
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong')
@@ -96,10 +106,57 @@ export default function JobDescriptionManager() {
             if (!response.ok) throw new Error('Unable to delete job description')
 
             if (editingId === id) resetForm()
+            if (analysisId === id) {
+                setAnalysis(null)
+                setAnalysisId(null)
+            }
+
             await loadItems()
         } catch (err) {
             setError(err instanceof Error ? err.message : 'Something went wrong')
         }
+    }
+
+    async function analyzeItem(id: string) {
+        setError('')
+        setAnalyzingId(id)
+        setAnalysis(null)
+        setAnalysisId(null)
+
+        try {
+            const response = await fetch(`${API}/${id}/analyze`, {
+                method: 'POST'
+            })
+
+            if (!response.ok) {
+                throw new Error('AI analysis failed. Please try again.')
+            }
+
+            const result: JdAnalysis = await response.json()
+            setAnalysis(result)
+            setAnalysisId(id)
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Analysis failed')
+        } finally {
+            setAnalyzingId(null)
+        }
+    }
+
+    function renderList(title: string, values: string[]) {
+        return (
+            <div>
+                <h4>{title}</h4>
+                {values?.length ? (
+                    <ul>
+                        {values.map((value, index) => (
+                            <li key={`${title}-${index}`}>{value}</li>
+                        ))}
+                    </ul>
+                ) : (
+                    <p>Not specified in the job description.</p>
+                )}
+            </div>
+        )
     }
 
     return (
@@ -123,7 +180,7 @@ export default function JobDescriptionManager() {
                     value={companyName}
                     onChange={e => setCompanyName(e.target.value)}
                     maxLength={255}
-                    placeholder="e.g. Spotify"
+                    placeholder="Company name"
                     required
                 />
 
@@ -160,18 +217,44 @@ export default function JobDescriptionManager() {
                 <article className="jd-card" key={item.id}>
                     <h4>{item.roleTitle}</h4>
                     <p>{item.companyName}</p>
+
                     <small>
                         Created: {new Date(item.createdAt).toLocaleString()}
                     </small>
 
-                    <p>{item.description.slice(0, 250)}
+                    <p>
+                        {item.description.slice(0, 250)}
                         {item.description.length > 250 ? '...' : ''}
                     </p>
 
                     <div className="jd-actions">
+                        <button
+                            onClick={() => analyzeItem(item.id)}
+                            disabled={analyzingId !== null}
+                        >
+                            {analyzingId === item.id ? 'Analyzing...' : 'Analyze with AI'}
+                        </button>
+
                         <button onClick={() => editItem(item)}>Edit</button>
                         <button onClick={() => deleteItem(item.id)}>Delete</button>
                     </div>
+
+                    {analysisId === item.id && analysis && (
+                        <div className="jd-analysis">
+                            <h3>AI Analysis</h3>
+
+                            <h4>Role Summary</h4>
+                            <p>{analysis.roleSummary}</p>
+
+                            {renderList('Required Technical Skills', analysis.requiredTechnicalSkills)}
+                            {renderList('Preferred Technical Skills', analysis.preferredTechnicalSkills)}
+                            {renderList('Responsibilities', analysis.responsibilities)}
+                            {renderList('Experience Requirements', analysis.experienceRequirements)}
+                            {renderList('Cloud & Architecture Expectations', analysis.cloudAndArchitectureExpectations)}
+                            {renderList('Qualifications', analysis.qualifications)}
+                            {renderList('ATS Keywords', analysis.keywords)}
+                        </div>
+                    )}
                 </article>
             ))}
         </section>

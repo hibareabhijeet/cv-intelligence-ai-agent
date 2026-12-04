@@ -41,6 +41,30 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+.jd-analysis {
+    margin-top: 20px;
+    padding: 20px;
+    background: #f4f7fc;
+    border: 1px solid #dce4f2;
+    border-radius: 8px;
+}
+
+.jd-analysis h3 {
+    margin-top: 0;
+}
+
+.jd-analysis h4 {
+    margin-bottom: 6px;
+}
+
+.jd-analysis ul {
+    padding-left: 22px;
+}
+
+.jd-analysis li {
+    margin-bottom: 5px;
+    line-height: 1.5;
+}
 
 .error {
     color: #c62828;
